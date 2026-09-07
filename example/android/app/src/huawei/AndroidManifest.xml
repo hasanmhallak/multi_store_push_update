@@ -1,9 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <application>
-        <!-- Huawei flavor example of choice B: strip Firebase Messaging. -->
-        <service
-            android:name="com.google.firebase.messaging.FirebaseMessagingService"
-            tools:node="remove" />
-    </application>
-</manifest>

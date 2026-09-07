@@ -15,28 +15,23 @@ android {
     }
 
     defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.hmh.multi_store_push_update_example"
-        minSdk = 24
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
+        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
+        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
+        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        missingDimensionStrategy("pushProvider", "fcm")
-    }
-
-    flavorDimensions += "store"
-    productFlavors {
-        create("play") {
-            dimension = "store"
-            isDefault = true
-        }
-        create("huawei") {
-            dimension = "store"
-            missingDimensionStrategy("pushProvider", "hms")
-        }
     }
 
     buildTypes {
         release {
+            // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
@@ -51,54 +46,4 @@ kotlin {
 
 flutter {
     source = "../.."
-}
-
-fun Project.assertNoHuaweiArtifacts(configurationName: String) {
-    val leaked =
-        configurations
-            .getByName(configurationName)
-            .incoming
-            .resolutionResult
-            .allComponents
-            .mapNotNull { it.moduleVersion }
-            .filter { it.group.startsWith("com.huawei") }
-            .map { "${it.group}:${it.name}:${it.version}" }
-    if (leaked.isNotEmpty()) {
-        throw GradleException("Huawei artifacts leaked into $configurationName: $leaked")
-    }
-}
-
-fun Project.assertHasHmsArtifacts(configurationName: String) {
-    val artifacts =
-        configurations
-            .getByName(configurationName)
-            .incoming
-            .resolutionResult
-            .allComponents
-            .mapNotNull { it.moduleVersion }
-            .map { "${it.group}:${it.name}" }
-            .toSet()
-    val required =
-        setOf(
-            "com.huawei.hms:push",
-            "com.huawei.hms:appservice",
-        )
-    val missing = required.filterNot { artifacts.contains(it) }
-    if (missing.isNotEmpty()) {
-        throw GradleException("Huawei classpath $configurationName is missing $missing")
-    }
-}
-
-tasks.register("assertPlayHasNoHms") {
-    doLast {
-        assertNoHuaweiArtifacts("playDebugRuntimeClasspath")
-        assertNoHuaweiArtifacts("playReleaseRuntimeClasspath")
-    }
-}
-
-tasks.register("assertHuaweiHasHms") {
-    doLast {
-        assertHasHmsArtifacts("huaweiDebugRuntimeClasspath")
-        assertHasHmsArtifacts("huaweiReleaseRuntimeClasspath")
-    }
 }

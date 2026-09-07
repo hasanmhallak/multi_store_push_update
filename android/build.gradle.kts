@@ -6,7 +6,6 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://developer.huawei.com/repo/") }
     }
 
     dependencies {
@@ -19,7 +18,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://developer.huawei.com/repo/") }
     }
 }
 
@@ -37,35 +35,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    flavorDimensions += "pushProvider"
-    productFlavors {
-        create("fcm") {
-            dimension = "pushProvider"
-            isDefault = true
-        }
-        create("hms") {
-            dimension = "pushProvider"
-        }
-    }
-
     sourceSets {
         getByName("main") {
             java.srcDirs("src/main/kotlin")
         }
-        getByName("fcm") {
-            java.srcDirs("src/fcm/kotlin")
-        }
-        getByName("hms") {
-            java.srcDirs("src/hms/kotlin")
-        }
         getByName("test") {
             java.srcDirs("src/test/kotlin")
-        }
-        getByName("testFcm") {
-            java.srcDirs("src/testFcm/kotlin")
-        }
-        getByName("testHms") {
-            java.srcDirs("src/testHms/kotlin")
         }
     }
 
@@ -97,10 +72,6 @@ kotlin {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
-    add("hmsImplementation", "com.huawei.hms:push:6.13.0.301")
-    add("hmsImplementation", "com.huawei.hms:appservice:6.14.0.300")
-    add("hmsImplementation", "com.huawei.agconnect:agconnect-core:1.9.3.300")
 }
