@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Build Play and Huawei example APKs
+        working-directory: example
+        run: |
+          flutter build apk --flavor play --debug
+          flutter build apk --flavor huawei --debug
+          flutter build apk --flavor play --release
+          flutter build apk --flavor huawei --release
+      - name: Android unit tests
+        working-directory: example/android
+        run: |
+          ./gradlew :multi_store_push_update:testFcmDebugUnitTest :multi_store_push_update:testHmsDebugUnitTest
+      - name: Play classpath must not contain Huawei artifacts
+        working-directory: example/android
+        run: ./gradlew :app:assertPlayHasNoHms
+      - name: Huawei classpath contains Push and AppGallery Update
+        working-directory: example/android
+        run: ./gradlew :app:assertHuaweiHasHms
