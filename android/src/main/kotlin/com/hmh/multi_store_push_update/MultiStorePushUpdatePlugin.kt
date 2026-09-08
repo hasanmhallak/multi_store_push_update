@@ -1,38 +1,37 @@
 package com.hmh.multi_store_push_update
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
-import io.flutter.plugin.common.MethodChannel.MethodCallHandler
-import io.flutter.plugin.common.MethodChannel.Result
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import java.lang.ref.WeakReference
 
-/** MultiStorePushUpdatePlugin */
 class MultiStorePushUpdatePlugin :
     FlutterPlugin,
-    MethodCallHandler {
-    // The MethodChannel that will the communication between Flutter and native Android
-    //
-    // This local reference serves to register the plugin with the Flutter Engine and unregister it
-    // when the Flutter Engine is detached from the Activity
-    private lateinit var channel: MethodChannel
+    ActivityAware {
+    private val storeUpdateApi = StoreUpdateHostApiImpl()
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        channel = MethodChannel(flutterPluginBinding.binaryMessenger, "multi_store_push_update")
-        channel.setMethodCallHandler(this)
-    }
-
-    override fun onMethodCall(
-        call: MethodCall,
-        result: Result
-    ) {
-        if (call.method == "getPlatformVersion") {
-            result.success("Android ${android.os.Build.VERSION.RELEASE}")
-        } else {
-            result.notImplemented()
-        }
+        StoreUpdateHostApi.setUp(flutterPluginBinding.binaryMessenger, storeUpdateApi)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        channel.setMethodCallHandler(null)
+        StoreUpdateHostApi.setUp(binding.binaryMessenger, null)
+        storeUpdateApi.contextRef = null
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        storeUpdateApi.contextRef = WeakReference(binding.activity)
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        storeUpdateApi.contextRef = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        storeUpdateApi.contextRef = WeakReference(binding.activity)
+    }
+
+    override fun onDetachedFromActivity() {
+        storeUpdateApi.contextRef = null
     }
 }
