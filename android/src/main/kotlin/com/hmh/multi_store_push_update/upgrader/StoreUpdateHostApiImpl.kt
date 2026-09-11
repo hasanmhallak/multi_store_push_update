@@ -1,4 +1,4 @@
-package com.hmh.multi_store_push_update
+package com.hmh.multi_store_push_update.upgrader
 
 import android.content.Context
 import java.lang.ref.WeakReference

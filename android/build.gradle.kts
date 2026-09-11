@@ -55,6 +55,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     compileOnly("com.huawei.agconnect:agconnect-core:1.9.6.300")
     compileOnly("com.huawei.hms:push:6.13.0.301")
     compileOnly("com.huawei.hms:appservice:6.14.0.301")

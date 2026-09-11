@@ -2,7 +2,7 @@
 // See also: https://pub.dev/packages/pigeon
 @file:Suppress("UNCHECKED_CAST", "ArrayInDataClass")
 
-package com.hmh.multi_store_push_update
+package com.hmh.multi_store_push_update.upgrader
 
 import android.util.Log
 import io.flutter.plugin.common.BasicMessageChannel

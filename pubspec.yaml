@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  firebase_messaging: ^16.1.2
   upgrader: ^12.3.0
   version: ^3.0.2
 

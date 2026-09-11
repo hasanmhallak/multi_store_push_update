@@ -1,10 +1,49 @@
 # multi_store_push_update
 
-Android in-app store updates. Huawei AppGallery or Google Play.
+Android in-app store updates (Huawei AppGallery or Google Play) and a single Dart push API (FCM or HMS).
 
-iOS is not supported. Use Firebase from Dart for push.
+Call `Firebase.initializeApp` in the host first. This plugin does not initialize Firebase. `requestPermission()` uses `FirebaseMessaging.requestPermission` for both FCM and HMS.
 
-## Usage
+There is no Swift in this plugin. iOS push is Firebase from Dart; the host still configures Firebase iOS (GoogleService-Info.plist, APNs, capabilities).
+
+## Push
+
+```dart
+import 'package:multi_store_push_update/multi_store_push_update.dart';
+
+final push = await AppPush.init();
+await push.requestPermission();
+final token = await push.getToken();
+final isHuawei = push.isHuawei;
+push.onTokenChanged.listen((token) {});
+push.onForegroundMessage.listen((message) {});
+final initial = await push.getInitialMessage();
+push.onBackgroundMessage.listen((message) {});
+```
+
+Call `AppPush.init()` and attach listeners before you need events. Callbacks that arrive before Dart registers the Flutter API are dropped.
+
+On Android, HMS is used when the host has `com.huawei.hms:push` on the classpath (`HmsMessaging`). Otherwise FCM. The device having GMS does not decide. `isHuawei` is `true` only on that HMS path.
+
+`onTokenChanged`: token refresh only. `getToken` does not emit on this stream. HMS auto-init is on. `getToken` reads the HMS cache; if that is empty it waits for `onNewToken`. A later `onNewToken` with the same string as `getToken` is not emitted.
+
+`onForegroundMessage`: app is open. This plugin does not show a notification. The host draws it (for example with `flutter_local_notifications`).
+
+`getInitialMessage()`: tray tap that launched a terminated app. Consumed once. FCM uses `firebase_messaging`. HMS reads the launch Activity extras (`_push_msgid` / `_push_cmd_type` / `_push_notifyid`). Recents (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`) is ignored.
+
+`onBackgroundMessage`: tray tap while the process is already alive (Android `onNewIntent` / FCM `onMessageOpenedApp`). Not `FirebaseMessaging.onBackgroundMessage`. Do not fold `getInitialMessage` into this stream.
+
+Huawei notification messages in the foreground only reach `onForegroundMessage` if the **send** payload sets `android.notification.foreground_show` to `false`. This plugin cannot set that flag. Do not call `turnOffPush` for this.
+
+Host owns notification channels. Do not declare a second `HmsMessageService` / `MESSAGING_EVENT` service.
+
+Huawei send payload for foreground Dart delivery:
+
+```json
+"android": { "notification": { "foreground_show": false } }
+```
+
+## Store update
 
 ```dart
 import 'package:multi_store_push_update/multi_store_push_update.dart';
