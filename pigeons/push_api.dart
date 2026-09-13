@@ -31,5 +31,5 @@ abstract class PushHostApi {
 abstract class PushFlutterApi {
   void onNativeTokenChanged(String token);
   void onNativeForegroundMessage(NativePushMessage message);
-  void onNativeBackgroundMessage(NativePushMessage message);
+  void onNativeMessageOpenedApp(NativePushMessage message);
 }

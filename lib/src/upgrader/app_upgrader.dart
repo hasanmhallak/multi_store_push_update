@@ -49,16 +49,15 @@ class AndroidStoreUpdate extends UpgraderPlayStore {
     try {
       final info = await _hostApi.checkForUpdate();
       if (info != null && info.versionName.isNotEmpty) {
-        try {
-          return UpgraderVersionInfo(
-            appStoreListingURL: appGalleryListingUrl,
-            appStoreVersion: Version.parse(info.versionName),
-            installedVersion: installedVersion,
-            isCriticalUpdate: info.isCompulsoryUpdate,
-            minAppVersion: null,
-            releaseNotes: info.newFeatures ?? '',
-          );
-        } finally {}
+        final versionInfo = UpgraderVersionInfo(
+          appStoreListingURL: appGalleryListingUrl,
+          appStoreVersion: Version.parse(info.versionName),
+          installedVersion: installedVersion,
+          isCriticalUpdate: info.isCompulsoryUpdate,
+          minAppVersion: null,
+          releaseNotes: info.newFeatures ?? '',
+        );
+        return versionInfo;
       }
       return UpgraderVersionInfo(installedVersion: installedVersion);
     } catch (error) {

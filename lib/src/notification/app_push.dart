@@ -41,7 +41,7 @@ abstract class AppPush with RequestNotificationPermission {
 
   Future<PushMessage?> getInitialMessage();
 
-  Stream<PushMessage> get onBackgroundMessage;
+  Stream<PushMessage> get onMessageOpenedApp;
 
   bool get isHuawei;
 }

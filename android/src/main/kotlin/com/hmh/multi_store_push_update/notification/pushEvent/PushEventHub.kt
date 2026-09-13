@@ -32,8 +32,8 @@ internal object PushEventHub {
         send { it.onNativeForegroundMessage(message) }
     }
 
-    fun emitBackground(message: NativePushMessage) {
-        send { it.onNativeBackgroundMessage(message) }
+    fun emitMessageOpenedApp(message: NativePushMessage) {
+        send { it.onNativeMessageOpenedApp(message) }
     }
 
     private fun send(block: suspend (PushFlutterApi) -> Unit) {

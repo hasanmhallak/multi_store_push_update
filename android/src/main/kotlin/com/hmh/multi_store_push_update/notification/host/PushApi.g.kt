@@ -380,11 +380,11 @@ class PushFlutterApi(private val binaryMessenger: BinaryMessenger, private val m
       }
     }
   }
-  suspend fun onNativeBackgroundMessage(messageArg: NativePushMessage)
+  suspend fun onNativeMessageOpenedApp(messageArg: NativePushMessage)
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
-      val channelName = "dev.flutter.pigeon.multi_store_push_update.PushFlutterApi.onNativeBackgroundMessage$separatedMessageChannelSuffix"
+      val channelName = "dev.flutter.pigeon.multi_store_push_update.PushFlutterApi.onNativeMessageOpenedApp$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
       channel.send(listOf(messageArg)) {
         if (it is List<*>) {

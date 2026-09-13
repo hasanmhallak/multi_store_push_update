@@ -18,7 +18,7 @@ final isHuawei = push.isHuawei;
 push.onTokenChanged.listen((token) {});
 push.onForegroundMessage.listen((message) {});
 final initial = await push.getInitialMessage();
-push.onBackgroundMessage.listen((message) {});
+push.onMessageOpenedApp.listen((message) {});
 ```
 
 Call `AppPush.init()` and attach listeners before you need events. Callbacks that arrive before Dart registers the Flutter API are dropped.
@@ -31,7 +31,7 @@ On Android, HMS is used when the host has `com.huawei.hms:push` on the classpath
 
 `getInitialMessage()`: tray tap that launched a terminated app. Consumed once. FCM uses `firebase_messaging`. HMS reads the launch Activity extras (`_push_msgid` / `_push_cmd_type` / `_push_notifyid`). Recents (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`) is ignored.
 
-`onBackgroundMessage`: tray tap while the process is already alive (Android `onNewIntent` / FCM `onMessageOpenedApp`). Not `FirebaseMessaging.onBackgroundMessage`. Do not fold `getInitialMessage` into this stream.
+`onMessageOpenedApp`: tray tap while the process is already alive (Android `onNewIntent` / FCM `onMessageOpenedApp`). Not `FirebaseMessaging.onBackgroundMessage`. Do not fold `getInitialMessage` into this stream.
 
 Huawei notification messages in the foreground only reach `onForegroundMessage` if the **send** payload sets `android.notification.foreground_show` to `false`. This plugin cannot set that flag. Do not call `turnOffPush` for this.
 

@@ -27,7 +27,7 @@ final class FcmPush extends AppPush {
   }
 
   @override
-  Stream<PushMessage> get onBackgroundMessage => FirebaseMessaging.onMessageOpenedApp.map(_pushMessageFromRemote);
+  Stream<PushMessage> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp.map(_pushMessageFromRemote);
 
   @override
   final bool isHuawei = false;

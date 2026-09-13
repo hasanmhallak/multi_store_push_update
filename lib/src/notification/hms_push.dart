@@ -21,7 +21,7 @@ final class HmsPush extends AppPush implements PushFlutterApi {
   final PushHostApi _hostApi;
   final StreamController<String> _tokens = StreamController<String>.broadcast();
   final StreamController<PushMessage> _foreground = StreamController<PushMessage>.broadcast();
-  final StreamController<PushMessage> _background = StreamController<PushMessage>.broadcast();
+  final StreamController<PushMessage> _messageOpenedApp = StreamController<PushMessage>.broadcast();
 
   @override
   final bool isHuawei = true;
@@ -45,7 +45,7 @@ final class HmsPush extends AppPush implements PushFlutterApi {
   }
 
   @override
-  Stream<PushMessage> get onBackgroundMessage => _background.stream;
+  Stream<PushMessage> get onMessageOpenedApp => _messageOpenedApp.stream;
 
   @override
   void onNativeTokenChanged(String token) {
@@ -58,8 +58,8 @@ final class HmsPush extends AppPush implements PushFlutterApi {
   }
 
   @override
-  void onNativeBackgroundMessage(NativePushMessage message) {
-    _background.add(_pushMessageFromNative(message));
+  void onNativeMessageOpenedApp(NativePushMessage message) {
+    _messageOpenedApp.add(_pushMessageFromNative(message));
   }
 }
 

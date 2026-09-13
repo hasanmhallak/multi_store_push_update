@@ -4,4 +4,7 @@ class PushMessage {
   final String? title;
   final String? body;
   final Map<String, String> data;
+
+  @override
+  String toString() => 'PushMessage(title: $title, body: $body, data: $data)';
 }

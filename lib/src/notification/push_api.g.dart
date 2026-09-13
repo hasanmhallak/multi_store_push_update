@@ -267,7 +267,7 @@ abstract class PushFlutterApi {
 
   void onNativeForegroundMessage(NativePushMessage message);
 
-  void onNativeBackgroundMessage(NativePushMessage message);
+  void onNativeMessageOpenedApp(NativePushMessage message);
 
   static void setUp(PushFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
@@ -315,7 +315,7 @@ abstract class PushFlutterApi {
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.multi_store_push_update.PushFlutterApi.onNativeBackgroundMessage$messageChannelSuffix', pigeonChannelCodec,
+          'dev.flutter.pigeon.multi_store_push_update.PushFlutterApi.onNativeMessageOpenedApp$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
@@ -324,7 +324,7 @@ abstract class PushFlutterApi {
           final List<Object?> args = message! as List<Object?>;
           final NativePushMessage arg_message = args[0]! as NativePushMessage;
           try {
-            api.onNativeBackgroundMessage(arg_message);
+            api.onNativeMessageOpenedApp(arg_message);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

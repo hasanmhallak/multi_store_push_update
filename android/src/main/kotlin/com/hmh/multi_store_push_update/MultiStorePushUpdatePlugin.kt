@@ -60,7 +60,7 @@ class MultiStorePushUpdatePlugin :
         activityBinding = binding
         val listener =
             PluginRegistry.NewIntentListener { intent ->
-                emitBackgroundTap(intent)
+                emitMessageOpenedAppTap(intent)
                 false
             }
         newIntentListener = listener
@@ -89,8 +89,8 @@ class MultiStorePushUpdatePlugin :
         pushApi.captureLaunchMessage(intent)
     }
 
-    private fun emitBackgroundTap(intent: Intent?) {
+    private fun emitMessageOpenedAppTap(intent: Intent?) {
         val message = parseHmsTap(intent) ?: return
-        PushEventHub.emitBackground(message)
+        PushEventHub.emitMessageOpenedApp(message)
     }
 }
