@@ -2,7 +2,9 @@
 
 Android in-app store updates (Huawei AppGallery or Google Play) and a single Dart push API (FCM or HMS).
 
-Call `Firebase.initializeApp` in the host first. This plugin does not initialize Firebase. `requestPermission()` uses `FirebaseMessaging.requestPermission` for both FCM and HMS.
+Requires Flutter >=3.50.0 and Dart ^3.14.0.
+
+Call `Firebase.initializeApp` in the host first. This plugin does not initialize Firebase. `requestPermission()` uses `FirebaseMessaging.requestPermission` for both FCM and HMS. `firebase_messaging` ^17.1.0 requires `firebase_core` ^5.1.0. Use `firebase_core` 5.2.0 with the matching FlutterFire plugins when the host is dropping the Kotlin Gradle plugin.
 
 There is no Swift in this plugin. iOS push is Firebase from Dart; the host still configures Firebase iOS (GoogleService-Info.plist, APNs, capabilities).
 
@@ -47,7 +49,6 @@ Huawei send payload for foreground Dart delivery:
 
 ```dart
 import 'package:multi_store_push_update/multi_store_push_update.dart';
-import 'package:upgrader/upgrader.dart';
 
 UpgradeAlert(
   upgrader: AppUpgrader(
@@ -57,6 +58,8 @@ UpgradeAlert(
   child: child,
 )
 ```
+
+`UpgradeAlert` and `UpgradeCard` come from `upgrader` 14 and build with `material_ui` and `cupertino_ui`. Import the host `MaterialApp` or `CupertinoApp` from those packages (`dart fix --apply --code=migrate_design_widgets`). Until that import change, set `localizationsDelegates: GlobalMaterialLocalizations.delegates` from `package:material_ui/material.dart` on the existing `MaterialApp`. Otherwise the dialog fails with "No MaterialLocalizations found".
 
 Pass the AppGallery listing URL. Play uses the package name.
 
