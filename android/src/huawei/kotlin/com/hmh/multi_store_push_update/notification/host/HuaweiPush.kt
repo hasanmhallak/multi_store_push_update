@@ -60,7 +60,7 @@ internal object HuaweiPush {
                         Result.failure(
                             FlutterError(
                                 "missing_implementation",
-                                "Add agconnect-services.json and implementation of com.huawei.agconnect:agconnect-core",
+                                "Verify your AGConnect configuration and agconnect-services.json.",
                                 null,
                             ),
                         ),

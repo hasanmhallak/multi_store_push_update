@@ -1,3 +1,9 @@
+## 3.0.0
+
+- **Breaking Android build configuration:** select the plugin's `play` or `huawei` flavor in the `store` dimension.
+- Isolate Huawei SDK dependencies, push service, AppGallery updates, and consumer R8 rules in the Huawei variant. The Play variant uses the existing Firebase Messaging and Google Play integrations.
+- Keep the Dart API and iOS Firebase Messaging integration compatible.
+
 ## 1.0.0
 
 - Require Flutter >=3.50.0 and Dart ^3.14.0.

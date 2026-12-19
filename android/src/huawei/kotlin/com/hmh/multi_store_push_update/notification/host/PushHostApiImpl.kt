@@ -20,7 +20,7 @@ internal class PushHostApiImpl : PushHostApi {
         return message
     }
 
-    override fun hasHmsPush(): Boolean = hasHmsMessaging()
+    override fun hasHmsPush(): Boolean = true
 
     override fun getToken(callback: (Result<String?>) -> Unit) {
         val context = appContext
@@ -28,27 +28,6 @@ internal class PushHostApiImpl : PushHostApi {
             callback(Result.failure(FlutterError("no_context", "No Context attached", null)))
             return
         }
-        if (!hasHmsMessaging()) {
-            callback(
-                Result.failure(
-                    FlutterError(
-                        "missing_implementation",
-                        "Add implementation of com.huawei.hms:push in the app Gradle file",
-                        null,
-                    ),
-                ),
-            )
-            return
-        }
         HuaweiPush.getToken(context, callback)
-    }
-}
-
-internal fun hasHmsMessaging(): Boolean {
-    return try {
-        Class.forName("com.huawei.hms.push.HmsMessaging")
-        true
-    } catch (_: ClassNotFoundException) {
-        false
     }
 }

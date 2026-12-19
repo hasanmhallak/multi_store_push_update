@@ -9,7 +9,8 @@ import 'store_update_api.g.dart';
 /// Return a [UpgraderVersionInfo] to use it. Return `null` to use [UpgraderPlayStore.getVersionInfo].
 typedef OnStoreUpdateException = FutureOr<UpgraderVersionInfo?> Function(Object exception, Version installedVersion);
 
-/// Looks up Huawei AppGallery when HMS is on the classpath, otherwise Play.
+/// Selects the Android store at build time through the plugin's `store` flavor.
+/// The `huawei` flavor queries AppGallery. The `play` flavor uses Google Play.
 class AppUpgrader extends Upgrader {
   AppUpgrader({
     required String appGalleryListingUrl,

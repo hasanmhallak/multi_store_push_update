@@ -25,7 +25,7 @@ push.onMessageOpenedApp.listen((message) {});
 
 Call `AppPush.init()` and attach listeners before you need events. Callbacks that arrive before Dart registers the Flutter API are dropped.
 
-On Android, HMS is used when the host has `com.huawei.hms:push` on the classpath (`HmsMessaging`). Otherwise FCM. The device having GMS does not decide. `isHuawei` is `true` only on that HMS path.
+The Android `huawei` flavor uses HMS and returns `true` from `isHuawei`. The Android `play` flavor and iOS use FCM.
 
 `onTokenChanged`: token refresh only. `getToken` does not emit on this stream. HMS auto-init is on. `getToken` reads the HMS cache; if that is empty it waits for `onNewToken`. A later `onNewToken` with the same string as `getToken` is not emitted.
 
@@ -65,15 +65,65 @@ Pass the AppGallery listing URL. Play uses the package name.
 
 `onStoreUpdateException`: report the error, then return `null` for Play (`UpgraderPlayStore.getVersionInfo`) or return an `UpgraderVersionInfo`. On Play, `onStoreUpdateException` is called with `PlatformException` code `missing_implementation`. Exclude that code from analytics.
 
-## Google Play
+## Android setup
 
-Do not add the Huawei Maven repo, `agcp`, or HMS `implementation` lines.
+The plugin selects its Android implementation at build time. Configure the `store` flavor in the consuming app's `android/app/build.gradle.kts`.
 
-## Huawei AppGallery
+### Google Play and Huawei AppGallery
 
-Copy `agconnect-services.json` into `android/app/`.
+```kotlin
+android {
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("huawei") {
+            dimension = "store"
+        }
+    }
+}
+```
 
-### `android/build.gradle.kts`
+```bash
+flutter build appbundle --flavor play --release
+flutter build appbundle --flavor huawei --release
+```
+
+### Google Play only
+
+An app without product flavors can select Play in its default configuration. Play requires Firebase configuration.
+
+```kotlin
+android {
+    defaultConfig {
+        missingDimensionStrategy("store", "play")
+    }
+}
+```
+
+```bash
+flutter build appbundle --release
+```
+
+### Huawei AppGallery only
+
+```kotlin
+android {
+    defaultConfig {
+        missingDimensionStrategy("store", "huawei")
+    }
+}
+```
+
+Build with `flutter build appbundle --release` after configuring Huawei services.
+
+### Huawei services
+
+Use your app's own `agconnect-services.json`. In a dual-store app with the configuration above, place it in `android/app/src/huawei/`. In an unflavored Huawei-only app, place it in `android/app/`. Keep Firebase initialization for notification permissions and pass your AppGallery listing URL to `AppUpgrader`.
+
+Add the Huawei Maven repository and AGConnect Gradle plugin to `android/build.gradle.kts`:
 
 ```kotlin
 buildscript {
@@ -83,9 +133,6 @@ buildscript {
         maven("https://developer.huawei.com/repo/")
     }
     dependencies {
-        // AGC is not on the Plugin Portal. The plugin JAR is resolved from this
-        // buildscript classpath; id("com.huawei.agconnect") in the app module turns it on.
-        // classpath is not packaged into the Play AAB.
         classpath("com.android.tools.build:gradle:<same version as settings.gradle.kts>")
         classpath("com.huawei.agconnect:agcp:1.9.6.300")
     }
@@ -95,24 +142,55 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // allprojects Huawei Maven is not for agcp. It is for implementation
-        // artifacts (appservice / agconnect-core).
         maven("https://developer.huawei.com/repo/")
     }
 }
 ```
 
-### `android/app/build.gradle.kts`
+Add `id("com.huawei.agconnect")` to the existing `plugins` block in `android/app/build.gradle.kts`. The Huawei plugin variant supplies AGConnect Core, Push Kit, and AppGallery update SDK dependencies and registers the push service. To configure a default Huawei push notification icon, set `com.huawei.messaging.default_notification_icon` in your Huawei app manifest.
+
+### Existing flavor names
+
+If your app uses the `store` dimension with different names, use `matchingFallbacks`.
 
 ```kotlin
-plugins {
-    ...
-    id("com.huawei.agconnect")
-}
-
-dependencies {
-    implementation("com.huawei.agconnect:agconnect-core:1.9.6.300")
-    implementation("com.huawei.hms:push:6.13.0.301")
-    implementation("com.huawei.hms:appservice:6.14.0.301")
+android {
+    flavorDimensions += "store"
+    productFlavors {
+        create("google") {
+            dimension = "store"
+            matchingFallbacks += listOf("play")
+        }
+        create("appgallery") {
+            dimension = "store"
+            matchingFallbacks += listOf("huawei")
+        }
+    }
 }
 ```
+
+If your app uses a differently named dimension, choose the plugin's `store` flavor for each app flavor.
+
+```kotlin
+android {
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("google") {
+            dimension = "distribution"
+            missingDimensionStrategy("store", "play")
+        }
+        create("appgallery") {
+            dimension = "distribution"
+            missingDimensionStrategy("store", "huawei")
+        }
+    }
+}
+```
+
+### Migrate from version 2
+
+1. Upgrade to version 3 and select the Android plugin flavor using the configuration above.
+2. Remove app-level declarations of `com.huawei.agconnect:agconnect-core`, `com.huawei.hms:push`, and `com.huawei.hms:appservice` unless your app's native code independently requires them.
+3. Keep the Huawei application configuration in the host app. In dual-store apps, move Huawei notification icon metadata to the Huawei manifest.
+4. Remove R8 warning workarounds added for version 2's shared Android implementation.
+5. Build and verify each supported release flavor. Continue calling the existing Dart API.

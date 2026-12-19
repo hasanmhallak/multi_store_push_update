@@ -31,7 +31,17 @@ android {
 
     defaultConfig {
         minSdk = 26
-        consumerProguardFiles("consumer-rules.pro")
+    }
+
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+        }
+        create("huawei") {
+            dimension = "store"
+            consumerProguardFiles("consumer-rules-huawei.pro")
+        }
     }
 }
 
@@ -43,7 +53,7 @@ kotlin {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    compileOnly("com.huawei.agconnect:agconnect-core:1.9.6.300")
-    compileOnly("com.huawei.hms:push:6.13.0.301")
-    compileOnly("com.huawei.hms:appservice:6.14.0.301")
+    add("huaweiImplementation", "com.huawei.agconnect:agconnect-core:1.9.6.300")
+    add("huaweiImplementation", "com.huawei.hms:push:6.13.0.301")
+    add("huaweiImplementation", "com.huawei.hms:appservice:6.14.0.301")
 }
