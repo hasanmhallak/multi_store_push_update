@@ -1,11 +1,11 @@
 name: multi_store_push_update
 description: "A new Flutter plugin project."
-version: 1.0.0
+version: 2.0.0
 homepage:
 
 environment:
   sdk: ^3.14.0
-  flutter: '>=3.50.0'
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
